@@ -1,0 +1,128 @@
+================================================================================
+🤟 SIGN LANGUAGE RECOGNITION SYSTEM - QUICK START GUIDE
+================================================================================
+
+⚡ FASTEST WAY TO GET STARTED (5 minutes)
+
+1. INSTALL DEPENDENCIES
+   ────────────────────────────────────────────────────────────────────────
+   pip install -r requirements.txt
+   
+   Time: ~5 minutes
+
+2. VERIFY SETUP
+   ────────────────────────────────────────────────────────────────────────
+   python setup_verify.py
+   
+   Expected: ✅ All checks pass
+
+3. RUN TEST SYSTEM (using synthetic data)
+   ────────────────────────────────────────────────────────────────────────
+   python test_system.py
+   
+   Time: ~3 minutes
+   This trains all models on dummy data to verify everything works!
+
+================================================================================
+
+📋 COMMON COMMANDS
+
+Training with Real Dataset:
+   python main.py train
+
+Real-time Prediction:
+   python main.py realtime
+
+Web Interface:
+   python main.py streamlit
+
+Check Configuration:
+   python main.py info
+
+================================================================================
+
+📥 TO USE REAL DATASET
+
+1. Download ASL Alphabet from Kaggle:
+   https://www.kaggle.com/datasets/grassknoted/asl-alphabet
+
+2. Extract to: data/asl_alphabet/
+
+3. Training will use the real data automatically
+
+================================================================================
+
+🔗 USEFUL LINKS
+
+📚 Documentation: README.md
+🚀 Setup Guide: SETUP.md
+⚙️  Configuration: config.py
+🧪 Test Script: test_system.py
+
+================================================================================
+
+❓ QUICK TROUBLESHOOTING
+
+Problem: "ModuleNotFoundError: No module named 'tensorflow'"
+Solution: pip install --upgrade tensorflow
+
+Problem: "Webcam not working"
+Solution: Check camera permissions in OS settings
+
+Problem: "Can't find dataset"
+Solution: Use synthetic data (set in config.py), or download dataset
+
+Problem: "Out of memory"
+Solution: Reduce batch_size in config.py
+
+================================================================================
+
+✅ SUCCESS CHECKLIST
+
+[ ] Python 3.8+ installed
+[ ] Dependencies installed (pip install -r requirements.txt)
+[ ] setup_verify.py passes all checks
+[ ] test_system.py runs successfully
+
+🎉 If all checked, you're ready to:
+   - Download real dataset (optional)
+   - Train with: python main.py train
+   - Predict with: python main.py realtime
+   - Web UI with: python main.py streamlit
+
+================================================================================
+
+📞 GETTING HELP
+
+1. Check README.md for detailed documentation
+2. Review code comments in main modules
+3. Run setup_verify.py to diagnose issues
+4. Check SETUP.md for step-by-step guide
+
+================================================================================
+
+🎯 NEXT STEPS
+
+Beginner:
+   1. Run test_system.py
+   2. Launch streamlit: python main.py streamlit
+   3. Try uploading images
+
+Intermediate:
+   1. Download real dataset
+   2. Run full training: python main.py train
+   3. Review visualizations in outputs/
+
+Advanced:
+   1. Modify config.py parameters
+   2. Edit model architectures
+   3. Add custom preprocessing
+
+================================================================================
+
+🤟 Happy Sign Language Recognition!
+
+For detailed instructions, see SETUP.md
+For documentation, see README.md
+
+================================================================================

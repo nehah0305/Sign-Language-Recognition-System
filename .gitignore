@@ -1,0 +1,45 @@
+# Python caches and bytecode
+__pycache__/
+*.py[cod]
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE and editor settings
+.vscode/
+.idea/
+
+# Streamlit runtime cache/state
+.streamlit/secrets.toml
+.streamlit/*.log
+
+# Generated model artifacts
+saved_models/
+*.h5
+*.keras
+*.pkl
+
+# Generated outputs and reports
+outputs/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.svg
+
+# Downloaded and processed datasets
+data/
+archive (4)/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+*.bak
+
+# OS cruft
+.DS_Store
+Thumbs.db
