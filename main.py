@@ -102,6 +102,26 @@ def train_all_models():
         )
         
         results = pipeline.get_results_summary()
+
+        # Compute full classification metrics from stored predictions.
+        # This fills precision/recall/F1 values used in report and metrics plots.
+        for model_name, metrics in results.items():
+            y_pred = metrics.get('predictions')
+            if y_pred is None:
+                continue
+
+            evaluated = evaluator.evaluate_model(
+                pipeline.y_test,
+                y_pred,
+                model_name=model_name
+            )
+            results[model_name].update(evaluated)
+
+            if EVALUATION_CONFIG['plot_confusion_matrix']:
+                evaluator.plot_confusion_matrix(pipeline.y_test, y_pred, model_name)
+
+            if EVALUATION_CONFIG['plot_metrics_comparison']:
+                evaluator.plot_per_class_metrics(pipeline.y_test, y_pred, model_name)
         
         # Plot comparisons
         logger.info("\n[STEP 5/5] Generating Visualizations...")
@@ -119,6 +139,9 @@ def train_all_models():
                 for name, metrics in results.items()
             }
             evaluator.plot_training_time_comparison(training_times)
+
+        if EVALUATION_CONFIG['plot_metrics_comparison']:
+            evaluator.plot_metrics_comparison(results)
         
         # Generate report
         evaluator.generate_report(results, training_times)

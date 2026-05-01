@@ -28,7 +28,7 @@ class ModelEvaluator:
             class_names: List of class names
         """
         self.output_dir = Path(output_dir)
-        self.output_dir.mkdir(exist_ok=True)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
         self.class_names = class_names or [f"Class_{i}" for i in range(26)]
         self.metrics = {}
     
@@ -45,17 +45,18 @@ class ModelEvaluator:
             Dictionary with metrics
         """
         logger.info(f"\nEvaluating {model_name}")
+        all_labels = list(range(len(self.class_names)))
         
         # Calculate metrics
         accuracy = accuracy_score(y_true, y_pred)
-        precision_macro = precision_score(y_true, y_pred, average='macro', zero_division=0)
-        recall_macro = recall_score(y_true, y_pred, average='macro', zero_division=0)
-        f1_macro = f1_score(y_true, y_pred, average='macro', zero_division=0)
+        precision_macro = precision_score(y_true, y_pred, labels=all_labels, average='macro', zero_division=0)
+        recall_macro = recall_score(y_true, y_pred, labels=all_labels, average='macro', zero_division=0)
+        f1_macro = f1_score(y_true, y_pred, labels=all_labels, average='macro', zero_division=0)
         
         # Per-class metrics
-        precision_per_class = precision_score(y_true, y_pred, average=None, zero_division=0)
-        recall_per_class = recall_score(y_true, y_pred, average=None, zero_division=0)
-        f1_per_class = f1_score(y_true, y_pred, average=None, zero_division=0)
+        precision_per_class = precision_score(y_true, y_pred, labels=all_labels, average=None, zero_division=0)
+        recall_per_class = recall_score(y_true, y_pred, labels=all_labels, average=None, zero_division=0)
+        f1_per_class = f1_score(y_true, y_pred, labels=all_labels, average=None, zero_division=0)
         
         # Confusion matrix
         cm = confusion_matrix(y_true, y_pred, labels=range(len(self.class_names)))

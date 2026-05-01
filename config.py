@@ -8,8 +8,8 @@ DATASET_CONFIG = {
     'img_size': 64,                          # Image size for preprocessing (64x64)
     'data_dir': 'data',                      # Directory containing dataset
     'use_synthetic_data': False,             # Set to True for testing without real dataset
-    'train_dir': 'data/asl_archive_dataset', # New archive dataset with 29 classes (A-Z + del, nothing, space)
-    'test_dir': 'data/asl_archive_dataset',  # Same root; loader resolves train/test automatically
+    'train_dir': 'data/asl_archive5_balanced',  # Full balanced archive (5) dataset (large)
+    'test_dir': 'data/asl_archive5_balanced',   # Same root; loader resolves train/test folders automatically
 }
 
 # Preprocessing Configuration
@@ -81,17 +81,17 @@ KNN_CONFIG = {
 
 # Training Configuration
 TRAINING_CONFIG = {
-    'output_dir': 'saved_models',            # Directory to save trained models
-    'train_cnn': False,                      # Train CNN model
-    'train_transfer_learning_cnn': True,     # Train Transfer Learning CNN (better with limited data!)
+    'output_dir': 'saved_models/archive5_long',   # Directory to save trained models for long run
+    'train_cnn': True,                      # Train CNN model
+    'train_transfer_learning_cnn': True,     # Train Transfer Learning CNN
     'train_rf': True,                        # Train Random Forest
-    'train_svm': True,                       # Train SVM to keep three production algorithms ready
-    'train_knn': False,                      # Skip slow secondary models on the full archive dataset
+    'train_svm': True,                       # Train SVM
+    'train_knn': True,                       # Train KNN as well
 }
 
 # Evaluation Configuration
 EVALUATION_CONFIG = {
-    'output_dir': 'outputs',                 # Directory to save visualizations
+    'output_dir': 'outputs/archive5_long',        # Directory to save visualizations for long run
     'plot_confusion_matrix': True,
     'plot_training_history': True,
     'plot_accuracy_comparison': True,

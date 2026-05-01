@@ -39,7 +39,7 @@ class TrainingPipeline:
         self.output_dir = output_dir
         self.img_size = img_size
         
-        Path(output_dir).mkdir(exist_ok=True)
+        Path(output_dir).mkdir(parents=True, exist_ok=True)
         
         self.X_train_orig = None
         self.y_train = None
@@ -233,11 +233,13 @@ class TrainingPipeline:
         
         # Evaluate
         loss, accuracy = self.cnn_model.evaluate(self.X_test_cnn, self.y_test_cnn)
+        y_pred = self.cnn_model.predict(self.X_test_cnn)
         
         self.results['CNN'] = {
             'accuracy': accuracy,
             'loss': loss,
             'training_time': self.cnn_model.training_time,
+            'predictions': y_pred,
             'model': self.cnn_model
         }
         
@@ -282,11 +284,13 @@ class TrainingPipeline:
         
         # Evaluate
         loss, accuracy = self.tl_cnn_model.evaluate(self.X_test_cnn, self.y_test_cnn)
+        y_pred = self.tl_cnn_model.predict(self.X_test_cnn)
         
         self.results['Transfer Learning CNN'] = {
             'accuracy': accuracy,
             'loss': loss,
             'training_time': self.tl_cnn_model.training_time,
+            'predictions': y_pred,
             'model': self.tl_cnn_model
         }
         

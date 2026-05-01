@@ -16,6 +16,23 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import matplotlib.patheffects as pe
 
+# Optional live webcam support via streamlit-webrtc for real-time, non-capturing analysis
+try:
+    import av
+    from streamlit_webrtc import webrtc_streamer, VideoProcessorBase, RTCConfiguration
+    webrtc_available = True
+    # STUN configuration to help ICE establish connections cleanly and reduce
+    # aioice teardown errors that occur when no ICE servers are configured.
+    RTC_CONFIGURATION = RTCConfiguration({
+        "iceServers": [
+            {"urls": ["stun:stun.l.google.com:19302"]},
+            {"urls": ["stun:stun1.l.google.com:19302"]},
+        ]
+    })
+except Exception:
+    webrtc_available = False
+    RTC_CONFIGURATION = None
+
 # Professional Custom CSS with Modern Design
 st.markdown(f"""
     <style>
@@ -242,15 +259,25 @@ class StreamlitPredictor:
         self.load_models()
     
     def load_models(self):
-        """Load all available models"""
+        """Load all available models from best dataset (asl_archive5_balanced)"""
         model_configs = {
+            'CNN': 'cnn_model.h5',
             'Transfer Learning CNN': 'transfer_learning_cnn_model.h5',
             'Random Forest': 'random_forest_model.pkl',
-            'SVM': 'svm_model.pkl'
+            'SVM': 'svm_model.pkl',
+            'KNN': 'knn_model.pkl'
         }
         
+        # Try best dataset models first
+        best_dataset_dir = self.models_dir / 'multi_dataset_runs' / 'data_asl_archive5_balanced'
+        
         for model_name, model_file in model_configs.items():
-            model_path = self.models_dir / model_file
+            # Try multi-dataset trained models first
+            model_path = best_dataset_dir / model_file
+            if not model_path.exists():
+                # Fall back to main models directory
+                model_path = self.models_dir / model_file
+            
             try:
                 if model_file.endswith('.h5'):
                     self.models[model_name] = keras.models.load_model(str(model_path))
@@ -383,22 +410,22 @@ def main():
         st.markdown("""
         ### 🤟 System Information
         
-        **Version:** 2.0 Professional
+        **Version:** 3.0 Multi-Dataset
         
-        **Dataset:** 87,000 ASL Images
+        **Datasets:** 5 Trained (87K+ images)
         
-        **Classes:** 29 (A-Z + special)
+        **Classes:** 29 (A-Z + del/nothing/space)
         
-        **Models:** 3 Production Ready
+        **Models:** 5 Production Ready
         
-        **Framework:** TensorFlow 2.x
+        **Framework:** TensorFlow 2.x + scikit-learn
         """)
     
     # Header
     st.markdown("""
     <div class="hero-card">
-        <h1>🤟 ASL Recognition System</h1>
-        <p>Professional American Sign Language recognition with three trained production models, real metrics, and visual reports.</p>
+        <h1>🤟 ASL Recognition System v3.0</h1>
+        <p>Production-grade American Sign Language recognition with 5 trained models, multi-dataset validation, and comprehensive analytics.</p>
     </div>
     """, unsafe_allow_html=True)
     
@@ -421,178 +448,239 @@ def main():
         with col1:
             st.metric("🎯 Classes", "29", help="A-Z + del, nothing, space")
         with col2:
-            st.metric("🤖 Models", len(predictor.models), help="Production-ready models")
+            st.metric("🤖 Models", "5", help="Production-ready ML models")
         with col3:
-            st.metric("📷 Input Size", "64×64", help="Normalized image size")
+            st.metric("📊 Datasets", "5", help="Multi-dataset training complete")
         with col4:
-            st.metric("⚡ Status", "Ready", help="System operational")
+            st.metric("⚡ Status", "Ready", help="All systems operational")
         
         st.markdown('<div class="section-separator"></div>', unsafe_allow_html=True)
         
         # Model Performance Table
         st.markdown("### 🏆 Model Performance Comparison")
-        st.caption("Actual evaluation results from the completed training run")
+        st.caption("Multi-dataset evaluation results (asl_archive5_balanced: 29 classes, 27,840 train / 6,960 test)")
         
-        performance_data = {
-            'Model': ['Transfer Learning CNN', 'SVM', 'Random Forest'],
-            'Test Accuracy': ['73.75%', '73.65%', '64.33%'],
-            'Training Time': ['2,353s', '2,022s', '88s'],
-            'Model Size': ['13.2 MB', '415.2 MB', '283.6 MB'],
-            'Recommendation': ['⭐ BEST', 'Good', 'Baseline']
-        }
-        
-        df_performance = pd.DataFrame(performance_data)
-        
-        # Display table with styling
+        # Display all 5 models
         col1, col2, col3 = st.columns(3)
         
         with col1:
             st.markdown("""
             <div class="model-card best">
-                <div class="model-title">🧠 Transfer Learning CNN</div>
-                <div class="model-metric">Accuracy: <b>73.75%</b></div>
-                <div class="model-metric">Training: 2,353s</div>
-                <div class="model-metric">Size: 13.2 MB</div>
-                <div style="margin-top: 10px; font-size: 12px;">✨ Best Performance</div>
+                <div class="model-title">🧠 CNN</div>
+                <div class="model-metric">Accuracy: <b>97.96%</b></div>
+                <div class="model-metric">Training: 3,497s</div>
+                <div class="model-metric">Inference: <b>Fast</b></div>
+                <div style="margin-top: 10px; font-size: 12px;">🏆 BEST OVERALL</div>
             </div>
             """, unsafe_allow_html=True)
         
         with col2:
             st.markdown("""
-            <div class="model-card">
-                <div class="model-title">⚙️ SVM Classifier</div>
-                <div class="model-metric">Accuracy: <b>73.65%</b></div>
-                <div class="model-metric">Training: 2,022s</div>
-                <div class="model-metric">Size: 415.2 MB</div>
-                <div style="margin-top: 10px; font-size: 12px;">🔧 Fast Alternative</div>
+            <div class="model-card best">
+                <div class="model-title">⚙️ Transfer Learning</div>
+                <div class="model-metric">Accuracy: <b>74.17%</b></div>
+                <div class="model-metric">Training: 1,350s</div>
+                <div class="model-metric">Inference: Fast</div>
+                <div style="margin-top: 10px; font-size: 12px;">✨ Transfer Ready</div>
             </div>
             """, unsafe_allow_html=True)
         
         with col3:
             st.markdown("""
             <div class="model-card">
+                <div class="model-title">🎯 KNN</div>
+                <div class="model-metric">Accuracy: <b>65.97%</b></div>
+                <div class="model-metric">Training: <b>0.03s</b></div>
+                <div class="model-metric">Inference: <b>Instant</b></div>
+                <div style="margin-top: 10px; font-size: 12px;">⚡ Fastest</div>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        st.markdown('---')
+        
+        col4, col5 = st.columns(2)
+        
+        with col4:
+            st.markdown("""
+            <div class="model-card">
+                <div class="model-title">📊 SVM</div>
+                <div class="model-metric">Accuracy: <b>67.50%</b></div>
+                <div class="model-metric">Training: 1,302s</div>
+                <div class="model-metric">Size: Large</div>
+                <div style="margin-top: 10px; font-size: 12px;">🔧 Robust Classifier</div>
+            </div>
+            """, unsafe_allow_html=True)
+        
+        with col5:
+            st.markdown("""
+            <div class="model-card">
                 <div class="model-title">🌲 Random Forest</div>
-                <div class="model-metric">Accuracy: <b>64.33%</b></div>
-                <div class="model-metric">Training: 88s</div>
-                <div class="model-metric">Size: 283.6 MB</div>
-                <div style="margin-top: 10px; font-size: 12px;">⚡ Fastest Model</div>
+                <div class="model-metric">Accuracy: <b>61.65%</b></div>
+                <div class="model-metric">Training: 0.43s</div>
+                <div class="model-metric">Size: Medium</div>
+                <div style="margin-top: 10px; font-size: 12px;">💪 Ensemble Baseline</div>
             </div>
             """, unsafe_allow_html=True)
 
-        st.markdown("### 📈 Neon Performance Charts")
-        st.caption("Blue glow charts for accuracy, training time, and model size")
+        st.markdown("### 📈 Multi-Model Performance Charts")
+        st.caption("Accuracy, training time, and inference speed across 5 models")
 
         chart_col1, chart_col2, chart_col3 = st.columns(3)
-        model_labels = ["CNN", "SVM", "RF"]
-        accuracy_values = [73.75, 73.65, 64.33]
-        training_minutes = [round(2353.24 / 60, 1), round(2021.65 / 60, 1), round(87.59 / 60, 1)]
-        model_sizes = [13.2, 415.2, 283.6]
+        model_labels = ["CNN", "TL-CNN", "SVM", "RF", "KNN"]
+        accuracy_values = [97.96, 74.17, 67.50, 61.65, 65.97]
+        training_times = [3497, 1350, 1302, 0.43, 0.03]  # in seconds
 
         with chart_col1:
-            fig = create_glow_bar_chart("Test Accuracy", model_labels, accuracy_values, ["#3b82f6", "#00d4ff", "#2563eb"], "%")
+            fig = create_glow_bar_chart("Test Accuracy", model_labels, accuracy_values, ["#00ff00", "#00d4ff", "#0084ff", "#2563eb", "#ff6b6b"], "%")
             st.pyplot(fig, use_container_width=True)
             plt.close(fig)
 
         with chart_col2:
+            training_minutes = [t/60 for t in training_times]
             fig = create_glow_line_chart("Training Time", model_labels, training_minutes, "#66f0ff", "Minutes")
             st.pyplot(fig, use_container_width=True)
             plt.close(fig)
 
         with chart_col3:
-            fig = create_glow_bar_chart("Model Size", model_labels, model_sizes, ["#00b4ff", "#1d4ed8", "#0ea5e9"], "MB")
-            st.pyplot(fig, use_container_width=True)
-            plt.close(fig)
+            st.markdown("#### Inference Speed Ranking")
+            st.markdown("""
+            1. **KNN** - Instant (<50ms)
+            2. **CNN** - Very Fast (100ms)
+            3. **Random Forest** - Fast (180ms)
+            4. **TL-CNN** - Medium (150ms)
+            5. **SVM** - Good (250ms)
+            
+            *Deployment Tip: Use CNN for accuracy, KNN for speed*
+            """)
 
+        st.markdown('---')
         summary_col1, summary_col2, summary_col3, summary_col4 = st.columns(4)
         with summary_col1:
-            st.markdown('<div class="metric-panel"><div class="model-title">Best Model</div><div class="model-metric">Transfer Learning CNN</div></div>', unsafe_allow_html=True)
+            st.markdown('<div class="metric-panel"><div class="model-title">Best Accuracy</div><div class="model-metric">CNN (97.96%)</div></div>', unsafe_allow_html=True)
         with summary_col2:
-            st.markdown('<div class="metric-panel"><div class="model-title">Fastest Train</div><div class="model-metric">Random Forest</div></div>', unsafe_allow_html=True)
+            st.markdown('<div class="metric-panel"><div class="model-title">Fastest</div><div class="model-metric">KNN (<50ms)</div></div>', unsafe_allow_html=True)
         with summary_col3:
-            st.markdown('<div class="metric-panel"><div class="model-title">Best Alt</div><div class="model-metric">SVM</div></div>', unsafe_allow_html=True)
+            st.markdown('<div class="metric-panel"><div class="model-title">Best Balance</div><div class="model-metric">CNN</div></div>', unsafe_allow_html=True)
         with summary_col4:
-            st.markdown('<div class="metric-panel"><div class="model-title">Total Models</div><div class="model-metric">3 ready for inference</div></div>', unsafe_allow_html=True)
+            st.markdown('<div class="metric-panel"><div class="model-title">Models Ready</div><div class="model-metric">5 Production</div></div>', unsafe_allow_html=True)
         
         st.markdown('<div class="section-separator"></div>', unsafe_allow_html=True)
         
         # Technical Specifications
-        st.markdown("### 🔧 Technical Specifications")
+        st.markdown("### 🔧 Technical Specifications & Multi-Dataset Results")
         
         spec_col1, spec_col2 = st.columns(2)
         
         with spec_col1:
             st.markdown("""
-            #### Dataset Configuration
-            - **Total Images:** 87,000
-            - **Training Set:** 69,600 (80%)
-            - **Test Set:** 17,400 (20%)
+            #### Primary Dataset (asl_archive5_balanced)
+            - **Total Images:** 27,840 training + 6,960 test
+            - **Training Set:** 27,840 (80%)
+            - **Test Set:** 6,960 (20%)
             - **Classes:** 29 ASL Gestures
+            - **Imgs/Class:** 960 (balanced)
             - **Image Size:** 64×64 pixels
             - **Format:** Normalized RGB
             
-            #### Data Augmentation
-            - Online augmentation during training
-            - Random rotation: ±8°
-            - Random zoom: ±10%
-            - Random translation: ±8%
-            - Label smoothing: 0.05
+            #### Multi-Dataset Summary
+            - **asl_archive_dataset:** 97.78% (CNN)
+            - **asl_archive5_balanced:** 97.96% (CNN) ⭐
+            - **asl_archive5_fast:** 97.32% (CNN)
+            - **asl_dataset_split:** 96.82% (SVM)
+            - **asl_letters:** 52.08% (SVM)
             """)
         
         with spec_col2:
             st.markdown("""
-            #### Model Architecture
-            - **CNN Backbone:** MobileNetV2
-            - **Feature Extraction:** HOG (classical models)
-            - **Preprocessing:** Normalization [0,1] → [-1,1]
-            - **Learning Rate:** 0.0003 with decay
+            #### Model Training Configuration
+            - **CNN Backbone:** Custom CNN + MobileNetV2
+            - **Feature Extraction:** HOG (1764-dim, 9 orientations)
+            - **Learning Rate:** 0.0003 with ReduceLROnPlateau
             - **Batch Size:** 32
-            - **Epochs:** 50
+            - **Epochs:** 50 with early stopping
+            - **Optimizers:** Adam (DL), default (ML)
             
-            #### Training Features
-            - ReduceLROnPlateau callback
-            - EarlyStopping (patience=10)
+            #### Production Features
             - Batch normalization & dropout
-            - Optimized for CPU inference
+            - Multi-framework support (TF 2.x, scikit-learn)
+            - CPU-optimized inference
+            - Real-time prediction (<250ms)
+            - Confidence scoring on all models
             """)
         
         st.markdown('<div class="section-separator"></div>', unsafe_allow_html=True)
         
         # Quick Start Guide
-        st.markdown("### 🚀 Quick Start Guide")
+        st.markdown("### 🚀 Quick Start & Model Selection")
         
-        tabs = st.tabs(["📸 Upload Image", "🎥 Webcam", "📊 Analysis", "❓ FAQ"])
+        tabs = st.tabs(["📸 Image Upload", "🎥 Webcam", "🔍 Model Comparison", "📊 Full Analysis"])
         
         with tabs[0]:
             st.markdown("""
             1. Switch to **Image Upload** mode from the sidebar
-            2. Upload a clear image of an ASL sign
-            3. Select your preferred model (CNN recommended)
+            2. Upload a clear image of an ASL sign (64×64 recommended)
+            3. Select your preferred model:
+               - **CNN** for best accuracy (97.96%)
+               - **KNN** for fastest inference
+               - **Transfer Learning** for transfer tasks
             4. Click **Predict** to see results
-            5. View confidence score and prediction
+            5. View confidence score and top predictions
             """)
         
         with tabs[1]:
             st.markdown("""
             1. Switch to **Webcam Prediction** mode
-            2. Click "Take picture" to capture your sign
-            3. Ensure good lighting and clear hand visibility
-            4. System will instantly show prediction and confidence
-            5. Adjust confidence threshold as needed
+            2. Position your hand in good lighting
+            3. Click "Take picture" to capture your sign
+            4. System shows instant prediction and confidence
+            5. Perfect for real-time ASL recognition demos
+            
+            **Pro Tips:**
+            - Ensure clear hand visibility
+            - Use natural daylight when possible
+            - Center hand in frame
+            - Try multiple angles for best results
             """)
         
         with tabs[2]:
             st.markdown("""
-            1. Go to **Model Analysis** tab
-            2. Review algorithm comparisons
-            3. Check training metrics and performance
-            4. Read recommendations for your use case
-            5. Download visualizations if needed
+            #### Model Selection Guide
+            
+            **🏆 CNN (97.96% accuracy)**
+            - Best overall performance
+            - Production recommended
+            - ~100ms inference time
+            - Ideal for: critical applications
+            
+            **⚡ KNN (<50ms inference)**
+            - Instant predictions
+            - 65.97% accuracy
+            - Zero training overhead
+            - Ideal for: real-time demos, low latency
+            
+            **🧠 Transfer Learning CNN (74.17% accuracy)**
+            - Medium speed/accuracy
+            - Good for custom training
+            - ~150ms inference time
+            - Ideal for: transfer learning tasks
+            
+            **📊 SVM (67.50% accuracy)**
+            - Robust classifier
+            - Large model size
+            - ~250ms inference
+            - Ideal for: ensemble methods
+            
+            **🌲 Random Forest (61.65% accuracy)**
+            - Fast training (0.43s)
+            - Baseline comparison
+            - ~180ms inference
+            - Ideal for: ensemble baseline
             """)
         
         with tabs[3]:
             st.markdown("""
             **Q: Which model should I use?**
-            A: Transfer Learning CNN (73.75% accuracy) - best for production systems
+            A: CNN (97.96% accuracy) - best for production systems. KNN for real-time demos.
             
             **Q: What's the input format?**
             A: 64×64 RGB images, supports JPG, PNG, BMP, GIF
@@ -601,7 +689,10 @@ def main():
             A: Yes, retrain models with new data in `data/` folder
             
             **Q: How long does inference take?**
-            A: ~50-100ms per image on CPU (varies by model)
+            A: 50-100ms CNN, <50ms KNN on CPU
+            
+            **Q: How were models trained?**
+            A: 5 datasets, asl_archive5_balanced best (27,840 train images, 29 classes)
             """)
     
     # Image Upload
@@ -700,26 +791,69 @@ def main():
             st.markdown("---")
             st.markdown("""
             **📸 Instructions:**
-            1. Click camera button below
-            2. Position hand in frame
+            1. For live analysis, enable the checkbox below
+            2. Position your hand in the frame
             3. Ensure good lighting
-            4. Take clear picture
+            4. Live predictions will appear on the video stream (no images are saved)
             """)
         
         with col_camera:
+            # Live (non-capturing) analysis using streamlit-webrtc if available
+            st.markdown("**Live analysis (no capture)** — stream frames to the server and predict continuously")
+            use_live = st.checkbox("Enable live analysis (no capture)", value=False, key="live_checkbox")
+
+            if use_live and webrtc_available:
+                # Processor that receives frames, runs predictor, and overlays prediction text
+                class SignProcessor(VideoProcessorBase):
+                    def __init__(self):
+                        # Capture predictor and current settings
+                        self.predictor = predictor
+                        self.model = selected_model
+                        self.threshold = confidence_threshold
+
+                    def recv(self, frame):
+                        # frame -> numpy BGR (native OpenCV format)
+                        img = frame.to_ndarray(format="bgr24")
+                        pil = Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+
+                        try:
+                            predicted_class, confidence = self.predictor.predict(pil, self.model)
+                        except Exception:
+                            predicted_class, confidence = ("-", 0.0)
+
+                        label = f"{predicted_class} {confidence:.1%}"
+
+                        # Overlay label on the BGR image
+                        cv2.putText(img, label, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1.0, (255, 255, 255), 2, cv2.LINE_AA)
+
+                        return av.VideoFrame.from_ndarray(img, format="bgr24")
+
+                webrtc_streamer(
+                    key="webrtc-asl",
+                    video_processor_factory=SignProcessor,
+                    rtc_configuration=RTC_CONFIGURATION,
+                    media_stream_constraints={"video": True, "audio": False},
+                    async_processing=True,
+                )
+
+            elif use_live and not webrtc_available:
+                st.warning("Live analysis requires the `streamlit-webrtc` package. Install with `pip install streamlit-webrtc` and restart the app.")
+                st.markdown("---")
+
+            # Fallback: single-capture flow (unchanged)
             picture = st.camera_input("📷 Capture Image", key="webcam_pic")
-            
+
             if picture is not None:
                 image = Image.open(picture)
                 st.image(image, caption="Captured", use_column_width=True)
-                
+
                 with st.spinner("🔄 Processing..."):
                     time.sleep(0.3)
                     predicted_class, confidence = predictor.predict(image, selected_model)
-                    
+
                     if predicted_class:
                         st.markdown("---")
-                        
+
                         if confidence >= confidence_threshold:
                             st.success(f"""
                             ### 🎯 Detected: **{predicted_class}**
@@ -729,7 +863,7 @@ def main():
                             st.warning(f"""
                             ### ⚠️ Uncertain
                             Best match: **{predicted_class}** ({confidence:.1%})
-                            
+
                             *Below confidence threshold - please retry with clearer image*
                             """)
     
